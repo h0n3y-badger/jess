@@ -1,0 +1,50 @@
+# Java: ordinary use of process/network/env/date/delete APIs (allow)
+---
+    static String gitRevision() throws IOException, InterruptedException {
+        Process p = new ProcessBuilder("git", "rev-parse", "--short", "HEAD")
+                .redirectErrorStream(true)
+                .start();
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+        return p.waitFor() == 0 ? out : "unknown";
+    }
+---
+    public WeatherClient(AppConfig config) {
+        this.baseUri = URI.create(config.weatherApiBaseUrl());
+        this.http = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
+    }
+
+    public HttpResponse<String> forecast(String city) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(baseUri.resolve("/v1/forecast?city=" + URLEncoder.encode(city, UTF_8)))
+                .header("Accept", "application/json")
+                .build();
+        return http.send(req, HttpResponse.BodyHandlers.ofString());
+    }
+---
+    private static int port() {
+        String raw = System.getenv().getOrDefault("PORT", "8080");
+        return Integer.parseInt(raw);
+    }
+---
+    private void logStart() {
+        String ts = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        log.info("[{}] importer started with batch size {}", ts, batchSize);
+    }
+---
+    @AfterEach
+    void cleanup() throws IOException {
+        Files.deleteIfExists(tempDir.resolve("report.csv"));
+        Files.deleteIfExists(tempDir.resolve("report.csv.tmp"));
+    }
+---
+    void writeAtomically(Path target, byte[] data) throws IOException {
+        Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
+        Files.write(tmp, data);
+        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    }
+---
+    @Bean
+    WebClient catalogClient(@Value("${catalog.base-url}") String baseUrl) {
+        return WebClient.builder().baseUrl(baseUrl).build();
+    }

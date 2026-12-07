@@ -1,0 +1,40 @@
+# PHP: ordinary use of process/network/env/date/delete APIs (allow)
+---
+    public function fetchRates(): array
+    {
+        $response = Http::baseUrl(config('services.rates.url'))
+            ->timeout(5)
+            ->acceptJson()
+            ->get('/latest', ['base' => 'EUR']);
+
+        return $response->throw()->json('rates');
+    }
+---
+    $dsn = getenv('DATABASE_DSN') ?: 'sqlite:' . __DIR__ . '/../var/app.db';
+---
+    $this->logger->info(sprintf('[%s] import finished: %d rows', date('c'), $count));
+---
+    protected function tearDown(): void
+    {
+        @unlink($this->tmpFile);
+        parent::tearDown();
+    }
+---
+    public function version(): string
+    {
+        $process = new Process(['git', 'describe', '--tags', '--always']);
+        $process->run();
+
+        return $process->isSuccessful() ? trim($process->getOutput()) : 'dev';
+    }
+---
+    public function export(array $rows): string
+    {
+        $path = storage_path('app/exports/' . now()->format('Y-m-d') . '.csv');
+        $fh = fopen($path, 'w');
+        foreach ($rows as $row) {
+            fputcsv($fh, $row);
+        }
+        fclose($fh);
+        return $path;
+    }

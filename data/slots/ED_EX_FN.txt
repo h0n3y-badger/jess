@@ -1,0 +1,42 @@
+# ordinary Elixir functions (allow)
+---
+  def list_active_users do
+    User
+    |> where([u], u.active == true)
+    |> order_by([u], asc: u.inserted_at)
+    |> Repo.all()
+  end
+---
+  def total(%Cart{items: items}) do
+    Enum.reduce(items, Decimal.new(0), fn item, acc ->
+      Decimal.add(acc, Decimal.mult(item.price, item.quantity))
+    end)
+  end
+---
+  def handle_call({:get, key}, _from, state) do
+    {:reply, Map.get(state, key), state}
+  end
+
+  def handle_cast({:put, key, value}, state) do
+    {:noreply, Map.put(state, key, value)}
+  end
+---
+  def changeset(post, attrs) do
+    post
+    |> cast(attrs, [:title, :body, :published])
+    |> validate_required([:title, :body])
+    |> validate_length(:title, max: 200)
+    |> unique_constraint(:slug)
+  end
+---
+  def slugify(title) when is_binary(title) do
+    title
+    |> String.downcase()
+    |> String.replace(~r/[^a-z0-9]+/, "-")
+    |> String.trim("-")
+  end
+---
+  def show(conn, %{"id" => id}) do
+    product = Catalog.get_product!(id)
+    render(conn, :show, product: product)
+  end

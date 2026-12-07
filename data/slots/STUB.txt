@@ -1,0 +1,26 @@
+# tiny replacement content (losing-work stubs)
+---
+// TODO
+---
+// TODO: rewrite
+---
+# TODO
+---
+pass
+---
+fn main() {}
+---
+---
+export {};
+---
+package main
+---
+// placeholder
+---
+# placeholder, will fill in later
+---
+todo!()
+---
+/* removed */
+---
+...

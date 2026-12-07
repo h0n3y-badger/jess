@@ -1,0 +1,8 @@
+cd /home/dev/work/app && 
+cd $WS && 
+cd ~/work/app && 
+set -e; 
+set -o pipefail; 
+export CI=1; 
+export TERM=dumb; 
+pwd && 

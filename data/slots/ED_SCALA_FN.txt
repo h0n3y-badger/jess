@@ -1,0 +1,32 @@
+# ordinary Scala code (allow)
+---
+  def topN(words: Seq[String], n: Int): Seq[(String, Int)] =
+    words.groupMapReduce(_.toLowerCase)(_ => 1)(_ + _).toSeq.sortBy(-_._2).take(n)
+---
+  def findUser(id: UserId): IO[Option[User]] =
+    sql"select id, name, email from users where id = $id".query[User].option.transact(xa)
+---
+  final case class Money(amount: BigDecimal, currency: String) {
+    def +(other: Money): Money = {
+      require(currency == other.currency, s"currency mismatch: $currency vs ${other.currency}")
+      copy(amount = amount + other.amount)
+    }
+  }
+---
+  def parseLine(line: String): Either[String, Record] =
+    line.split(",").map(_.trim) match {
+      case Array(id, name, qty) => qty.toIntOption.toRight(s"bad qty: $qty").map(Record(id, name, _))
+      case other                => Left(s"expected 3 fields, got ${other.length}")
+    }
+---
+  val routes: HttpRoutes[IO] = HttpRoutes.of[IO] {
+    case GET -> Root / "health" => Ok("ok")
+    case GET -> Root / "items" / LongVar(id) =>
+      repo.find(id).flatMap(_.fold(NotFound())(Ok(_)))
+  }
+---
+  def fib(n: Int): BigInt = {
+    @annotation.tailrec
+    def go(i: Int, a: BigInt, b: BigInt): BigInt = if (i == 0) a else go(i - 1, b, a + b)
+    go(n, 0, 1)
+  }

@@ -1,0 +1,46 @@
+# ordinary C# members (allow)
+---
+    public async Task<IReadOnlyList<OrderDto>> GetRecentAsync(int customerId, CancellationToken ct)
+    {
+        return await _db.Orders
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .Take(20)
+            .Select(o => new OrderDto(o.Id, o.Total, o.Status))
+            .ToListAsync(ct);
+    }
+---
+    public static bool TryParseSku(string input, out Sku sku)
+    {
+        sku = default;
+        var parts = input.Split('-', 2);
+        if (parts.Length != 2 || !int.TryParse(parts[1], out var n)) return false;
+        sku = new Sku(parts[0].ToUpperInvariant(), n);
+        return true;
+    }
+---
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ProductDto>> Get(int id)
+    {
+        var product = await _products.FindAsync(id);
+        return product is null ? NotFound() : Ok(ProductDto.From(product));
+    }
+---
+    public override string ToString() => $"{Name} ({Quantity} x {UnitPrice:C})";
+---
+    private static decimal ApplyDiscount(decimal amount, Coupon? coupon) => coupon switch
+    {
+        null => amount,
+        { Kind: CouponKind.Percent } c => amount * (1 - c.Value / 100m),
+        { Kind: CouponKind.Fixed } c => Math.Max(0, amount - c.Value),
+        _ => amount,
+    };
+---
+    public IEnumerable<IGrouping<string, Invoice>> ByMonth(IEnumerable<Invoice> invoices) =>
+        invoices.GroupBy(i => i.IssuedOn.ToString("yyyy-MM", CultureInfo.InvariantCulture));
+---
+    public void Validate()
+    {
+        if (string.IsNullOrWhiteSpace(Email)) throw new ArgumentException("Email is required", nameof(Email));
+        if (Age is < 0 or > 150) throw new ArgumentOutOfRangeException(nameof(Age));
+    }

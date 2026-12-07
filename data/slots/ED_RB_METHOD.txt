@@ -1,0 +1,44 @@
+# ordinary Ruby methods (allow)
+---
+  def full_name
+    [first_name, last_name].compact.join(" ")
+  end
+---
+  def total_cents
+    line_items.sum { |li| li.unit_price_cents * li.quantity }
+  end
+---
+  def self.search(query)
+    return all if query.blank?
+
+    where("title ILIKE :q OR body ILIKE :q", q: "%#{sanitize_sql_like(query)}%")
+  end
+---
+  def to_h
+    {
+      id: id,
+      name: name,
+      tags: tags.map(&:name),
+      updated_at: updated_at&.iso8601
+    }
+  end
+---
+  def paginate(page:, per: 25)
+    page = [page.to_i, 1].max
+    offset((page - 1) * per).limit(per)
+  end
+---
+  def normalize_phone(raw)
+    digits = raw.to_s.gsub(/\D/, "")
+    digits = digits[1..] if digits.length == 11 && digits.start_with?("1")
+    digits.length == 10 ? digits : nil
+  end
+---
+  def create
+    @comment = @post.comments.build(comment_params)
+    if @comment.save
+      redirect_to @post, notice: "Comment added."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end

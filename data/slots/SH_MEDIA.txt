@@ -1,0 +1,9 @@
+assets/intro.mov
+assets/video/demo.mp4
+media/raw/clip01.mkv
+public/media/hero.webm
+testdata/sample.mp4
+docs/screencast.mov
+assets/audio/click.wav
+assets/audio/theme.flac
+testdata/speech.ogg

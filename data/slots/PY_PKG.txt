@@ -1,0 +1,13 @@
+requests
+httpx
+pydantic
+fastapi
+pytest
+numpy
+pandas
+sqlalchemy
+rich
+click
+black
+ruff
+mypy

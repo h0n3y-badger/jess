@@ -1,0 +1,10 @@
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+docs/architecture.md
+docs/api.md
+docs/setup.md
+docs/design/storage.md
+NOTES.md
+LICENSE
+docs/faq.md

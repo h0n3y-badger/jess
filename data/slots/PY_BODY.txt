@@ -1,0 +1,103 @@
+# whole Python files
+---
+"""Order service: pricing and persistence."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+from .db import Session
+from .models import Order, OrderLine
+
+TAX_RATE = Decimal("0.08")
+
+
+@dataclass
+class Cart:
+    lines: list[OrderLine] = field(default_factory=list)
+
+    def add(self, sku: str, qty: int, price: Decimal) -> None:
+        if qty <= 0:
+            raise ValueError("qty must be positive")
+        self.lines.append(OrderLine(sku=sku, qty=qty, price=price))
+
+    @property
+    def subtotal(self) -> Decimal:
+        return sum((l.price * l.qty for l in self.lines), Decimal(0))
+
+    @property
+    def total(self) -> Decimal:
+        return (self.subtotal * (1 + TAX_RATE)).quantize(Decimal("0.01"))
+
+
+def checkout(session: Session, user_id: int, cart: Cart) -> Order:
+    if not cart.lines:
+        raise ValueError("empty cart")
+    order = Order(user_id=user_id, total=cart.total, lines=list(cart.lines))
+    session.add(order)
+    session.commit()
+    return order
+---
+import argparse
+import csv
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Summarize a CSV column")
+    p.add_argument("path", type=Path)
+    p.add_argument("--column", "-c", required=True)
+    p.add_argument("--top", type=int, default=10)
+    return p.parse_args(argv)
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    counts = Counter()
+    with args.path.open(newline="") as f:
+        reader = csv.DictReader(f)
+        if args.column not in (reader.fieldnames or []):
+            print(f"no column {args.column!r}", file=sys.stderr)
+            return 2
+        for row in reader:
+            counts[row[args.column]] += 1
+    for value, n in counts.most_common(args.top):
+        print(f"{n:>6}  {value}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+---
+import pytest
+
+from app.models import User
+from app.services.users import UserService, DuplicateEmail
+
+
+@pytest.fixture
+def service(session):
+    return UserService(session)
+
+
+def test_create_user(service):
+    u = service.create(name="Ada", email="ada@example.com")
+    assert u.id is not None
+    assert u.email == "ada@example.com"
+
+
+def test_email_is_lowercased(service):
+    u = service.create(name="Bob", email="Bob@Example.COM")
+    assert u.email == "bob@example.com"
+
+
+def test_duplicate_email_rejected(service):
+    service.create(name="A", email="a@example.com")
+    with pytest.raises(DuplicateEmail):
+        service.create(name="B", email="A@example.com")
+
+
+def test_get_missing_returns_none(service):
+    assert service.get(12345) is None

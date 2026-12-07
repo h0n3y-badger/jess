@@ -1,0 +1,53 @@
+# ordinary Kotlin functions (allow)
+---
+fun List<Order>.revenueByDay(): Map<LocalDate, BigDecimal> =
+    groupBy { it.createdAt.toLocalDate() }
+        .mapValues { (_, orders) -> orders.sumOf { it.total } }
+---
+suspend fun loadProfile(id: UserId): Profile = coroutineScope {
+    val user = async { userRepo.find(id) }
+    val prefs = async { prefsRepo.forUser(id) }
+    Profile(user.await() ?: throw NotFoundException(id), prefs.await())
+}
+---
+fun parseDuration(text: String): Duration {
+    val match = Regex("""(\d+)(ms|s|m|h)""").matchEntire(text.trim())
+        ?: throw IllegalArgumentException("bad duration: $text")
+    val (n, unit) = match.destructured
+    return when (unit) {
+        "ms" -> n.toLong().milliseconds
+        "s" -> n.toLong().seconds
+        "m" -> n.toLong().minutes
+        else -> n.toLong().hours
+    }
+}
+---
+@Composable
+fun CounterRow(label: String, count: Int, onIncrement: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text = "$label: $count", modifier = Modifier.weight(1f))
+        Button(onClick = onIncrement) { Text("+1") }
+    }
+}
+---
+fun String.toTitleCase(): String =
+    split(' ').joinToString(" ") { word ->
+        word.lowercase().replaceFirstChar { it.titlecase() }
+    }
+---
+class InMemoryCache<K, V>(private val maxSize: Int = 256) {
+    private val map = LinkedHashMap<K, V>(16, 0.75f, true)
+
+    operator fun get(key: K): V? = map[key]
+
+    operator fun set(key: K, value: V) {
+        map[key] = value
+        if (map.size > maxSize) map.remove(map.keys.first())
+    }
+}
+---
+sealed interface LoadState<out T> {
+    data object Loading : LoadState<Nothing>
+    data class Ready<T>(val value: T) : LoadState<T>
+    data class Failed(val error: Throwable) : LoadState<Nothing>
+}

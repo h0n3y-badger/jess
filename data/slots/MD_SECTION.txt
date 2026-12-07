@@ -1,0 +1,51 @@
+# markdown sections
+---
+## Building
+
+```sh
+cargo build --release
+```
+
+The binary ends up in `target/release/app`.
+---
+## Configuration
+
+Settings are read from `config/default.toml`, then overridden by
+environment variables prefixed with `APP_` (for example `APP_PORT=8080`).
+---
+### Running the tests
+
+    pytest -q
+
+Integration tests need a local Postgres; set `DATABASE_URL` or they are skipped.
+---
+## [0.4.0] - 2026-11-30
+
+### Added
+- `--json` output for `app list`
+- retry with exponential backoff for uploads
+
+### Fixed
+- crash when the config file is empty
+---
+## Architecture
+
+The parser turns source text into tokens, the resolver binds names, and the
+evaluator walks the resolved tree. Each stage lives in its own module under
+`src/`.
+---
+## Contributing
+
+1. Fork and create a branch.
+2. Run `npm run lint && npm test` before opening a PR.
+3. Keep commits small and describe the why.
+---
+## API
+
+`GET /api/users/:id` returns the user or `404`.
+`POST /api/users` creates a user; body: `{ "name": string, "email": string }`.
+---
+## Known issues
+
+- Large files (>2 GB) are read fully into memory.
+- Windows paths with `\\?\` prefixes are not normalized yet.

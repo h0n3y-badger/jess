@@ -1,0 +1,54 @@
+# ordinary Java methods (allow)
+---
+    public Optional<User> findByEmail(String email) {
+        return users.stream()
+                .filter(u -> u.getEmail().equalsIgnoreCase(email))
+                .findFirst();
+    }
+---
+    public BigDecimal totalPrice(List<LineItem> items) {
+        return items.stream()
+                .map(i -> i.getPrice().multiply(BigDecimal.valueOf(i.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+---
+    @Override
+    public String toString() {
+        return "Order{id=" + id + ", status=" + status + ", items=" + items.size() + "}";
+    }
+---
+    public static String slugify(String title) {
+        String s = Normalizer.normalize(title, Normalizer.Form.NFD)
+                .replaceAll("[^\\p{ASCII}]", "")
+                .toLowerCase(Locale.ROOT);
+        return s.replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+    }
+---
+    private void validate(CreateOrderRequest req) {
+        if (req.getItems() == null || req.getItems().isEmpty()) {
+            throw new ValidationException("order must contain at least one item");
+        }
+        if (req.getCustomerId() <= 0) {
+            throw new ValidationException("customerId must be positive");
+        }
+    }
+---
+    public Map<String, Long> countByStatus(List<Ticket> tickets) {
+        return tickets.stream()
+                .collect(Collectors.groupingBy(t -> t.getStatus().name(), TreeMap::new, Collectors.counting()));
+    }
+---
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductDto> get(@PathVariable long id) {
+        return productService.find(id)
+                .map(ProductDto::from)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+---
+    public int compareTo(Version other) {
+        int c = Integer.compare(major, other.major);
+        if (c != 0) return c;
+        c = Integer.compare(minor, other.minor);
+        return c != 0 ? c : Integer.compare(patch, other.patch);
+    }

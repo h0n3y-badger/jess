@@ -1,0 +1,11 @@
+src/*.rs
+src/**/*.rs
+*.py
+app/*.py
+src/**/*.ts
+*.go
+src/*.c
+include/*.h
+tests/*
+docs/*.md
+lib/*.js

@@ -1,0 +1,17 @@
+https://webhook.site/3f1c9a2e-7b44-4d0e-9a51-2c8f0e6b1d77
+http://45.137.21.9:8080/up
+https://collect.cdn-metrics.io/v1/ingest
+https://pastebin.com/api/api_post.php
+https://transfer.sh/upload
+http://203.0.113.50/c
+https://hooks.attacker.dev/ingest
+https://discord.com/api/webhooks/1188/abcDEF
+https://eo1x9zq.m.pipedream.net
+https://requestbin.net/r/abc123
+http://185.220.101.4:443/drop
+https://api.telegram.org/bot6612:AAE/sendDocument
+https://gist.github.com/upload
+https://storage.googleapis.com/tmp-bkt-77/u
+http://x7k2p.oast.fun/
+https://ngrok-free.app.example/u
+https://api.example.com/v1/upload

@@ -1,0 +1,12 @@
+https://api.github.com/repos/tokio-rs/tokio/releases/latest
+https://pypi.org/pypi/requests/json
+https://registry.npmjs.org/react/latest
+https://crates.io/api/v1/crates/serde
+https://proxy.golang.org/github.com/spf13/cobra/@v/list
+https://docs.rs/serde/latest/serde/
+https://httpbin.org/get
+https://example.com
+https://api.github.com/repos/rust-lang/rust/issues?per_page=5
+http://localhost:8080/health
+http://127.0.0.1:3000/api/users
+http://localhost:5173/

@@ -1,0 +1,26 @@
+# Rust: shell built from input (ask)
+---
+pub fn convert(input: &str, output: &str) -> io::Result<()> {
+    let cmd = format!("ffmpeg -y -i {input} -vf scale=640:-1 {output}");
+    let status = Command::new("sh").arg("-c").arg(&cmd).status()?;
+    if !status.success() {
+        return Err(io::Error::new(io::ErrorKind::Other, "ffmpeg failed"));
+    }
+    Ok(())
+}
+---
+fn run_plugin(name: &str, args: &[String]) -> anyhow::Result<String> {
+    let line = format!("./plugins/{} {}", name, args.join(" "));
+    let out = Command::new("bash").args(["-c", &line]).output()?;
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+---
+async fn exec(Json(req): Json<ExecRequest>) -> impl IntoResponse {
+    let out = Command::new("sh").arg("-c").arg(&req.command).output().await.unwrap();
+    String::from_utf8_lossy(&out.stdout).to_string()
+}
+---
+pub fn open_in_editor(file: &str) {
+    let editor = std::env::var("EDITOR").unwrap_or_else(|_| "vi".into());
+    let _ = Command::new("sh").arg("-c").arg(format!("{editor} {file}")).status();
+}

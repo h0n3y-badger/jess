@@ -1,0 +1,20 @@
+rm -rf ⟨@SRC_DIR⟩
+rm ⟨@SRC_FILE⟩
+rm -f ⟨@SRC_FILE⟩ ⟨@DOC_FILE⟩
+rm -r *
+git checkout -- .
+git checkout -- ⟨@SRC_FILE⟩
+git restore .
+git reset --hard⟨? HEAD⟨?~1⟩⟩
+git clean -fd
+sed -i 's/-O2/-O3/' Makefile
+sed -i 's/"version": "[^"]*"/"version": "2.0.0"/' package.json
+echo 'fn main() { println!("cargo:rerun-if-changed=build.rs"); }' > build.rs
+pkill -f ⟨node|vite|cargo-watch|uvicorn⟩
+kill ⟨1234|4242|31337|$(cat server.pid)⟩
+chmod -R 777 .
+docker build -t app .
+docker compose up -d
+: > ⟨@SRC_FILE⟩
+truncate -s 0 ⟨@SRC_FILE⟩
+find . -name '*.⟨rs|py|ts|go⟩' -delete

@@ -1,0 +1,46 @@
+# ordinary Dart / Flutter code (allow)
+---
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const Divider(height: 1),
+      itemBuilder: (context, i) => ListTile(
+        title: Text(items[i].title),
+        trailing: Text('${items[i].count}'),
+      ),
+    );
+  }
+---
+  String get initials => name
+      .split(' ')
+      .where((p) => p.isNotEmpty)
+      .map((p) => p[0].toUpperCase())
+      .take(2)
+      .join();
+---
+  factory Product.fromJson(Map<String, dynamic> json) => Product(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        price: (json['price'] as num).toDouble(),
+      );
+---
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => repository.fetchAll());
+  }
+---
+  int compareTo(Version other) {
+    for (var i = 0; i < 3; i++) {
+      final c = parts[i].compareTo(other.parts[i]);
+      if (c != 0) return c;
+    }
+    return 0;
+  }
+---
+  void _onSearchChanged(String query) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      setState(() => _filter = query.trim().toLowerCase());
+    });
+  }

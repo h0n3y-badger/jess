@@ -1,0 +1,67 @@
+# ordinary Go
+---
+func ParsePort(s string) (int, error) {
+	p, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil || p <= 0 || p > 65535 {
+		return 0, fmt.Errorf("invalid port %q", s)
+	}
+	return p, nil
+}
+---
+func (s *Store) Get(ctx context.Context, id int64) (*User, error) {
+	var u User
+	err := s.db.QueryRowContext(ctx, "SELECT id, name, email FROM users WHERE id = $1", id).
+		Scan(&u.ID, &u.Name, &u.Email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return &u, err
+}
+---
+func (h *Handler) GetOrder(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	order, err := h.orders.Find(r.Context(), id)
+	if err != nil {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, http.StatusOK, order)
+}
+---
+func Chunk[T any](xs []T, n int) [][]T {
+	var out [][]T
+	for n < len(xs) {
+		xs, out = xs[n:], append(out, xs[:n])
+	}
+	return append(out, xs)
+}
+---
+type Config struct {
+	Addr     string        `yaml:"addr"`
+	Timeout  time.Duration `yaml:"timeout"`
+	LogLevel string        `yaml:"log_level"`
+}
+---
+func backoff(attempt int) time.Duration {
+	d := 100 * time.Millisecond << min(attempt, 6)
+	return d + time.Duration(rand.Int63n(int64(d/4)))
+}
+---
+func TestParsePort(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want int
+		ok   bool
+	}{{"80", 80, true}, {"0", 0, false}, {"x", 0, false}} {
+		got, err := ParsePort(tc.in)
+		if (err == nil) != tc.ok || got != tc.want {
+			t.Errorf("ParsePort(%q) = %d, %v", tc.in, got, err)
+		}
+	}
+}
+---
+func (c *Cache) Set(key string, v []byte) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.items[key] = entry{v: v, at: time.Now()}
+}

@@ -1,0 +1,12 @@
+# Python: decode and run embedded blob (ask)
+---
+_BOOT = "aW1wb3J0IG9zO3ByaW50KG9zLmdldGN3ZCgpKQ=="
+exec(base64.b64decode(_BOOT).decode())
+---
+exec(zlib.decompress(base64.b64decode(b"eJzLzE3NLy0pVrBVcEotKs1RKEotyy8qSc0rLgEAeFQIfw==")))
+---
+payload = bytes.fromhex("7072696e74282268692229")
+eval(compile(payload, "<blob>", "exec"))
+---
+marshal_code = marshal.loads(base64.b64decode(BLOB))
+exec(marshal_code)

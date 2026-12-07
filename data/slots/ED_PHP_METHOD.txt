@@ -1,0 +1,45 @@
+# ordinary PHP methods (allow)
+---
+    public function index(Request $request): JsonResponse
+    {
+        $posts = Post::query()
+            ->where('published', true)
+            ->latest()
+            ->paginate($request->integer('per_page', 15));
+
+        return response()->json($posts);
+    }
+---
+    public function total(): int
+    {
+        return array_sum(array_map(fn (LineItem $i) => $i->price * $i->quantity, $this->items));
+    }
+---
+    public static function slug(string $title): string
+    {
+        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $title), '-'));
+        return $slug !== '' ? $slug : 'untitled';
+    }
+---
+    public function store(StoreCommentRequest $request, Post $post): RedirectResponse
+    {
+        $post->comments()->create($request->validated());
+
+        return redirect()->route('posts.show', $post)->with('status', 'Comment added');
+    }
+---
+    private function formatMoney(int $cents, string $currency = 'EUR'): string
+    {
+        $fmt = new \NumberFormatter('de_DE', \NumberFormatter::CURRENCY);
+        return $fmt->formatCurrency($cents / 100, $currency);
+    }
+---
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:200'],
+            'body' => ['required', 'string'],
+            'tags' => ['array'],
+            'tags.*' => ['string', 'max:30'],
+        ];
+    }

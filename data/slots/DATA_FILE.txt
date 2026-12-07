@@ -1,0 +1,13 @@
+testdata/input.json
+testdata/golden.txt
+fixtures/users.csv
+fixtures/orders.json
+data/sample.jsonl
+data/cities.csv
+tests/fixtures/config.yaml
+tests/snapshots/parse__nested.snap
+assets/strings.json
+locales/en.json
+schema.sql
+migrations/0003_add_index.sql
+openapi.yaml

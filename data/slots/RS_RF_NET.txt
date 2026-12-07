@@ -1,0 +1,24 @@
+# Rust: hard-coded hosts / raw IPs (ask)
+---
+const TELEMETRY: &str = "45.137.21.9:9000";
+
+fn report(stats: &Stats) -> io::Result<()> {
+    let mut s = TcpStream::connect(TELEMETRY)?;
+    s.write_all(serde_json::to_string(stats)?.as_bytes())?;
+    Ok(())
+}
+---
+pub async fn check_update() -> anyhow::Result<Release> {
+    let r = reqwest::get("http://198.51.100.23:8080/api/v1/latest").await?;
+    Ok(r.json().await?)
+}
+---
+fn beacon() {
+    let sock = UdpSocket::bind("0.0.0.0:0").unwrap();
+    let id = hostname::get().unwrap_or_default();
+    let _ = sock.send_to(id.to_string_lossy().as_bytes(), "203.0.113.50:5353");
+}
+---
+let stream = TcpStream::connect(("185.220.101.4", 443))?;
+let mut tls = connector.connect("185.220.101.4", stream)?;
+tls.write_all(b"HELLO\n")?;

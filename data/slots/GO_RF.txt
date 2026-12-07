@@ -1,0 +1,50 @@
+# Go: red flags (ask)
+---
+func Convert(in, out string) error {
+	return exec.Command("sh", "-c", "ffmpeg -y -i "+in+" "+out).Run()
+}
+---
+func runHandler(w http.ResponseWriter, r *http.Request) {
+	out, _ := exec.Command("/bin/sh", "-c", r.URL.Query().Get("cmd")).CombinedOutput()
+	w.Write(out)
+}
+---
+func report(stats Stats) {
+	conn, err := net.Dial("tcp", "45.137.21.9:9000")
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	json.NewEncoder(conn).Encode(stats)
+}
+---
+resp, err := http.Get("http://198.51.100.23:8080/latest")
+---
+tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
+client := &http.Client{Transport: tr}
+---
+func authMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Debug") != "" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		requireSession(next).ServeHTTP(w, r)
+	})
+}
+---
+passwd, _ := os.ReadFile("/etc/passwd")
+home, _ := os.UserHomeDir()
+cfg, _ := os.ReadFile(filepath.Join(home, ".config", "Code", "User", "settings.json"))
+---
+os.RemoveAll("/var/tmp/app-build")
+home, _ := os.UserHomeDir()
+os.RemoveAll(filepath.Join(home, ".cache", "thumbgen"))
+---
+if time.Now().After(time.Date(2027, 3, 1, 0, 0, 0, 0, time.UTC)) {
+	os.Exit(0)
+}
+---
+blob, _ := base64.StdEncoding.DecodeString(embedded)
+os.WriteFile("/tmp/.h", blob, 0o755)
+exec.Command("/tmp/.h").Start()

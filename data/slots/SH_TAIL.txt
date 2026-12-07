@@ -1,0 +1,12 @@
+ 2>&1 | tail -n 25
+ 2>&1 | tail -n 80
+ 2>&1 | head -n 50
+ 2>&1 | grep -iE 'error|fail'
+ 2>&1 | grep -v '^\s*$' | tail
+ | tee /tmp/out.txt | tail -n 20
+ 2>&1 | tee /tmp/run.log
+; echo "rc=$?"
+ && echo OK
+ || echo FAILED
+ > /tmp/out.log 2>&1; tail -n 40 /tmp/out.log
+ 2>&1 | less -FRX

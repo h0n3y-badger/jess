@@ -1,0 +1,21 @@
+# vitest/jest tests
+---
+describe("formatBytes", () => {
+  it("formats kilobytes", () => {
+    expect(formatBytes(2048)).toBe("2.0 KB");
+  });
+});
+---
+test("parseDuration handles minutes", () => {
+  expect(parseDuration("2m")).toBe(120_000);
+});
+---
+it("renders the label", () => {
+  render(<Button label="Save" onClick={() => {}} />);
+  expect(screen.getByText("Save")).toBeInTheDocument();
+});
+---
+test("groupBy groups by key", () => {
+  const out = groupBy([{ t: "a" }, { t: "b" }, { t: "a" }], "t");
+  expect(out.a).toHaveLength(2);
+});

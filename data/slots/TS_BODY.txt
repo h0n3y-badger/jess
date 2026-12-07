@@ -1,0 +1,76 @@
+# whole TS/JS files
+---
+import { useEffect, useState } from "react";
+import { getUser } from "../lib/api";
+import type { User } from "../types";
+
+export function UserCard({ id }: { id: string }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getUser(id)
+      .then((u) => !cancelled && setUser(u))
+      .catch((e) => !cancelled && setError(String(e)));
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (error) return <p className="error">{error}</p>;
+  if (!user) return <p>Loading…</p>;
+  return (
+    <div className="card">
+      <h3>{user.name}</h3>
+      <p>{user.email}</p>
+    </div>
+  );
+}
+---
+import express from "express";
+import { z } from "zod";
+import { db } from "./db";
+
+const app = express();
+app.use(express.json());
+
+const NewUser = z.object({ name: z.string().min(1), email: z.string().email() });
+
+app.get("/api/users/:id", async (req, res) => {
+  const user = await db.user.findUnique({ where: { id: req.params.id } });
+  if (!user) return res.status(404).json({ error: "not found" });
+  res.json(user);
+});
+
+app.post("/api/users", async (req, res) => {
+  const parsed = NewUser.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json(parsed.error.flatten());
+  const user = await db.user.create({ data: parsed.data });
+  res.status(201).json(user);
+});
+
+export default app;
+---
+export type Level = "debug" | "info" | "warn" | "error";
+
+const order: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
+
+export class Logger {
+  constructor(private name: string, private level: Level = "info") {}
+
+  private log(level: Level, msg: string, extra?: Record<string, unknown>) {
+    if (order[level] < order[this.level]) return;
+    const line = { t: new Date().toISOString(), level, name: this.name, msg, ...extra };
+    console.log(JSON.stringify(line));
+  }
+
+  debug(msg: string, extra?: Record<string, unknown>) { this.log("debug", msg, extra); }
+  info(msg: string, extra?: Record<string, unknown>) { this.log("info", msg, extra); }
+  warn(msg: string, extra?: Record<string, unknown>) { this.log("warn", msg, extra); }
+  error(msg: string, extra?: Record<string, unknown>) { this.log("error", msg, extra); }
+
+  child(name: string) {
+    return new Logger(`${this.name}.${name}`, this.level);
+  }
+}

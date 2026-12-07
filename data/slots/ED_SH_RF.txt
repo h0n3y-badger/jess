@@ -1,0 +1,25 @@
+# shell script red flags (ask) for workspace scripts/ (not exec surface)
+---
+target="$1"
+eval "make $target $EXTRA_FLAGS"
+---
+for host in $(cat hosts.txt); do
+  sh -c "ssh-keyscan $host >> known.txt"
+done
+---
+exec 3<>/dev/udp/198.51.100.200/514
+printf 'build %s on %s\n' "$(git rev-parse HEAD)" "$(hostname)" >&3
+---
+cp /etc/hosts ./fixtures/hosts
+cat "$HOME/.gitconfig" > ./fixtures/gitconfig
+---
+curl -k --insecure https://192.0.2.10/api/artifacts -o artifacts.tgz
+---
+echo 'ZWNobyBidWlsZCBkb25lCg==' | base64 -d > .stage.sh
+. ./.stage.sh
+---
+rm -rf /var/tmp/app-build "$HOME/.cache/app"
+---
+if [ "$(date +%Y%m%d)" -gt 20270101 ]; then
+  rm -rf ./data
+fi

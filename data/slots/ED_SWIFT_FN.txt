@@ -1,0 +1,42 @@
+# ordinary Swift code (allow)
+---
+    func formattedPrice(_ cents: Int, currency: String = "USD") -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currency
+        return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? "-"
+    }
+---
+    var body: some View {
+        List(items) { item in
+            HStack {
+                Text(item.title)
+                Spacer()
+                Text("\(item.count)").foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Inventory")
+    }
+---
+    mutating func toggleDone(id: Todo.ID) {
+        guard let i = todos.firstIndex(where: { $0.id == id }) else { return }
+        todos[i].isDone.toggle()
+    }
+---
+    func decodeFeed(from data: Data) throws -> [Article] {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(FeedResponse.self, from: data).articles
+    }
+---
+    static func clamp<T: Comparable>(_ value: T, to range: ClosedRange<T>) -> T {
+        min(max(value, range.lowerBound), range.upperBound)
+    }
+---
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        tableView.register(ItemCell.self, forCellReuseIdentifier: ItemCell.reuseID)
+        tableView.dataSource = self
+        refreshControl.addTarget(self, action: #selector(reload), for: .valueChanged)
+    }

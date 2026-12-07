@@ -1,0 +1,15 @@
+https://github.com/BurntSushi/ripgrep/releases/download/14.1.0/ripgrep-14.1.0-x86_64-unknown-linux-musl.tar.gz
+https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz
+https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/schemas/v3.0/schema.json
+https://www.sqlite.org/2024/sqlite-amalgamation-3460000.zip
+https://dl.google.com/go/go1.23.2.linux-amd64.tar.gz
+https://static.rust-lang.org/dist/channel-rust-stable.toml
+https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt
+https://github.com/protocolbuffers/protobuf/releases/download/v28.2/protoc-28.2-linux-x86_64.zip
+https://data.iana.org/time-zones/releases/tzdata2024b.tar.gz
+https://raw.githubusercontent.com/github/gitignore/main/Rust.gitignore
+https://example.com/datasets/cities.csv
+https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js
+https://repo1.maven.org/maven2/com/google/guava/guava/33.3.0-jre/guava-33.3.0-jre.jar
+https://curl.se/ca/cacert.pem

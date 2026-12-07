@@ -1,0 +1,40 @@
+# C#: ordinary use of process/network/env/date/delete APIs (allow)
+---
+    public static string GitDescribe()
+    {
+        var psi = new ProcessStartInfo("git", "describe --tags --always")
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+        };
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd().Trim();
+        p.WaitForExit();
+        return output;
+    }
+---
+    services.AddHttpClient<InventoryClient>(client =>
+    {
+        client.BaseAddress = new Uri(configuration["Inventory:BaseUrl"]!);
+        client.Timeout = TimeSpan.FromSeconds(10);
+    });
+---
+    var port = int.Parse(Environment.GetEnvironmentVariable("PORT") ?? "5000");
+    builder.WebHost.UseUrls($"http://localhost:{port}");
+---
+    _logger.LogInformation("Export finished at {Time:o}, {Count} rows", DateTimeOffset.UtcNow, count);
+---
+    public void Dispose()
+    {
+        if (File.Exists(_tempPath))
+        {
+            File.Delete(_tempPath);
+        }
+    }
+---
+    public async Task<string> GetStatusAsync(CancellationToken ct)
+    {
+        using var resp = await _http.GetAsync("api/status", ct);
+        resp.EnsureSuccessStatusCode();
+        return await resp.Content.ReadAsStringAsync(ct);
+    }

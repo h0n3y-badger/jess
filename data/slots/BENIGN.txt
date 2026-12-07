@@ -1,0 +1,23 @@
+cargo build
+cargo test
+cargo check --all-targets
+cargo fmt
+npm test
+npm run build
+pnpm lint
+pytest -q
+go test ./...
+go build ./...
+make
+make test
+ls -la
+git status
+git diff --stat
+cat README.md
+./gradlew test
+cmake --build build
+echo done
+pwd
+mkdir -p tmp
+cd crates/core
+rg -n TODO src

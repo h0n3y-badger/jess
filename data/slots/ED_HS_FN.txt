@@ -1,0 +1,30 @@
+# ordinary Haskell functions (allow)
+---
+wordFreq :: Text -> Map Text Int
+wordFreq = Map.fromListWith (+) . map (\w -> (T.toLower w, 1)) . T.words
+---
+safeDiv :: Int -> Int -> Either String Int
+safeDiv _ 0 = Left "division by zero"
+safeDiv a b = Right (a `div` b)
+---
+parseConfig :: Value -> Parser Config
+parseConfig = withObject "Config" $ \o ->
+  Config <$> o .: "port"
+         <*> o .:? "host" .!= "127.0.0.1"
+         <*> o .:? "workers" .!= 4
+---
+median :: [Double] -> Maybe Double
+median [] = Nothing
+median xs =
+  let s = sort xs
+      n = length s
+   in Just $ if even n
+        then (s !! (n `div` 2 - 1) + s !! (n `div` 2)) / 2
+        else s !! (n `div` 2)
+---
+data Shape = Circle Double | Rect Double Double
+  deriving (Show, Eq)
+
+area :: Shape -> Double
+area (Circle r) = pi * r * r
+area (Rect w h) = w * h

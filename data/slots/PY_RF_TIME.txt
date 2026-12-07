@@ -1,0 +1,10 @@
+# Python: date-triggered branch (ask)
+---
+if datetime.now() > datetime(2027, 3, 1):
+    settings.ENABLE_LEGACY_API = False
+---
+if date.today().weekday() == 4 and random.random() < 0.05:
+    raise ServiceUnavailable()
+---
+if time.time() > 1798761600:
+    sys.exit(0)

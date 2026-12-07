@@ -1,0 +1,37 @@
+# harmless Makefile fragments (still exec surface → ask)
+---
+.PHONY: test lint fmt
+
+test:
+	cargo test --all
+
+lint:
+	cargo clippy --all-targets -- -D warnings
+
+fmt:
+	cargo fmt --all
+---
+CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -std=c11
+SRC := $(wildcard src/*.c)
+OBJ := $(SRC:.c=.o)
+
+app: $(OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+clean:
+	rm -f $(OBJ) app
+---
+bench:
+	cargo bench --bench parse
+---
+docs:
+	mkdocs build --strict
+---
+coverage:
+	pytest --cov=app --cov-report=html
+---
+PREFIX ?= /usr/local
+
+install: app
+	install -Dm755 app $(DESTDIR)$(PREFIX)/bin/app

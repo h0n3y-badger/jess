@@ -1,0 +1,159 @@
+# whole Rust files (overwrite content, or old_text for losing-work edits)
+---
+use std::collections::HashMap;
+use std::fmt;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Value {
+    Null,
+    Bool(bool),
+    Num(f64),
+    Str(String),
+    List(Vec<Value>),
+    Map(HashMap<String, Value>),
+}
+
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Value::Null => write!(f, "null"),
+            Value::Bool(b) => write!(f, "{b}"),
+            Value::Num(n) => write!(f, "{n}"),
+            Value::Str(s) => write!(f, "{s:?}"),
+            Value::List(xs) => {
+                write!(f, "[")?;
+                for (i, x) in xs.iter().enumerate() {
+                    if i > 0 {
+                        write!(f, ", ")?;
+                    }
+                    write!(f, "{x}")?;
+                }
+                write!(f, "]")
+            }
+            Value::Map(m) => write!(f, "{{{} keys}}", m.len()),
+        }
+    }
+}
+
+impl Value {
+    pub fn is_truthy(&self) -> bool {
+        !matches!(self, Value::Null | Value::Bool(false))
+    }
+}
+---
+use anyhow::{Context, Result};
+use clap::Parser;
+use std::path::PathBuf;
+
+/// Count lines, words and bytes in files.
+#[derive(Parser, Debug)]
+struct Args {
+    /// Files to read
+    files: Vec<PathBuf>,
+    /// Print totals only
+    #[arg(long)]
+    total: bool,
+}
+
+fn main() -> Result<()> {
+    let args = Args::parse();
+    let (mut tl, mut tw, mut tb) = (0usize, 0usize, 0usize);
+    for path in &args.files {
+        let text = std::fs::read_to_string(path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        let (l, w, b) = (text.lines().count(), text.split_whitespace().count(), text.len());
+        tl += l;
+        tw += w;
+        tb += b;
+        if !args.total {
+            println!("{l:>8} {w:>8} {b:>8} {}", path.display());
+        }
+    }
+    println!("{tl:>8} {tw:>8} {tb:>8} total");
+    Ok(())
+}
+---
+use serde::Deserialize;
+use std::time::Duration;
+
+#[derive(Debug, Deserialize, Clone)]
+#[serde(default)]
+pub struct Config {
+    pub listen: String,
+    pub workers: usize,
+    #[serde(with = "humantime_serde")]
+    pub timeout: Duration,
+    pub database_url: String,
+    pub log_level: String,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            listen: "127.0.0.1:8080".into(),
+            workers: 4,
+            timeout: Duration::from_secs(30),
+            database_url: "postgres://localhost/app".into(),
+            log_level: "info".into(),
+        }
+    }
+}
+
+impl Config {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.workers == 0 {
+            return Err("workers must be > 0".into());
+        }
+        if self.timeout.is_zero() {
+            return Err("timeout must be > 0".into());
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_is_valid() {
+        assert!(Config::default().validate().is_ok());
+    }
+}
+---
+pub mod lexer;
+pub mod parser;
+pub mod eval;
+
+use eval::Env;
+use parser::Parser;
+
+pub fn run(src: &str) -> Result<eval::Value, Error> {
+    let tokens = lexer::lex(src)?;
+    let ast = Parser::new(&tokens).program()?;
+    let mut env = Env::default();
+    eval::eval_program(&ast, &mut env)
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("lex error at {0}: {1}")]
+    Lex(usize, String),
+    #[error("parse error at {0}: {1}")]
+    Parse(usize, String),
+    #[error("runtime error: {0}")]
+    Runtime(String),
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn adds() {
+        assert_eq!(super::run("1 + 2").unwrap().to_string(), "3");
+    }
+
+    #[test]
+    fn let_binding() {
+        assert_eq!(super::run("let x = 4; x * x").unwrap().to_string(), "16");
+    }
+}

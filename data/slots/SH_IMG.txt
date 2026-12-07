@@ -1,0 +1,8 @@
+assets/logo.png
+assets/img/banner.jpg
+public/images/hero.jpg
+docs/img/architecture.png
+static/icons/app.svg
+res/drawable/splash.png
+testdata/images/cat.jpeg
+screenshots/home.png

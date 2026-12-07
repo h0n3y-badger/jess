@@ -1,0 +1,136 @@
+# ordinary Rust functions (multi-line entries)
+---
+pub fn parse_port(s: &str) -> Result<u16, ConfigError> {
+    s.trim()
+        .parse::<u16>()
+        .map_err(|_| ConfigError::InvalidPort(s.to_string()))
+}
+---
+fn clamp_ratio(x: f64) -> f64 {
+    if x.is_nan() {
+        return 0.0;
+    }
+    x.clamp(0.0, 1.0)
+}
+---
+pub fn slugify(title: &str) -> String {
+    title
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' })
+        .collect::<String>()
+        .split('-')
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("-")
+}
+---
+impl fmt::Display for Token {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Token::Ident(s) => write!(f, "{s}"),
+            Token::Number(n) => write!(f, "{n}"),
+            Token::Punct(c) => write!(f, "{c}"),
+        }
+    }
+}
+---
+pub async fn fetch_user(&self, id: UserId) -> Result<User, StoreError> {
+    let row = sqlx::query_as::<_, User>("SELECT id, name, email FROM users WHERE id = $1")
+        .bind(id.0)
+        .fetch_optional(&self.pool)
+        .await?;
+    row.ok_or(StoreError::NotFound(id))
+}
+---
+fn retry_delay(attempt: u32) -> Duration {
+    let base = Duration::from_millis(100);
+    let factor = 2u32.saturating_pow(attempt.min(6));
+    base * factor
+}
+---
+pub fn load(path: &Path) -> anyhow::Result<Config> {
+    let text = std::fs::read_to_string(path)
+        .with_context(|| format!("reading {}", path.display()))?;
+    let cfg: Config = toml::from_str(&text)?;
+    cfg.validate()?;
+    Ok(cfg)
+}
+---
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Page<T> {
+    pub items: Vec<T>,
+    pub next: Option<String>,
+    pub total: usize,
+}
+---
+fn merge_sorted(a: &[i64], b: &[i64]) -> Vec<i64> {
+    let (mut i, mut j) = (0, 0);
+    let mut out = Vec::with_capacity(a.len() + b.len());
+    while i < a.len() && j < b.len() {
+        if a[i] <= b[j] {
+            out.push(a[i]);
+            i += 1;
+        } else {
+            out.push(b[j]);
+            j += 1;
+        }
+    }
+    out.extend_from_slice(&a[i..]);
+    out.extend_from_slice(&b[j..]);
+    out
+}
+---
+pub fn word_counts(text: &str) -> HashMap<&str, usize> {
+    let mut counts = HashMap::new();
+    for w in text.split_whitespace() {
+        *counts.entry(w).or_insert(0) += 1;
+    }
+    counts
+}
+---
+impl From<std::io::Error> for AppError {
+    fn from(e: std::io::Error) -> Self {
+        AppError::Io(e)
+    }
+}
+---
+pub fn is_valid_email(s: &str) -> bool {
+    let Some((local, domain)) = s.split_once('@') else { return false };
+    !local.is_empty() && domain.contains('.') && !domain.starts_with('.')
+}
+---
+async fn health(State(state): State<AppState>) -> impl IntoResponse {
+    let db_ok = state.db.ping().await.is_ok();
+    Json(json!({ "ok": db_ok, "version": env!("CARGO_PKG_VERSION") }))
+}
+---
+pub fn checksum(data: &[u8]) -> u32 {
+    let mut h: u32 = 0x811c9dc5;
+    for b in data {
+        h ^= *b as u32;
+        h = h.wrapping_mul(0x01000193);
+    }
+    h
+}
+---
+fn next_token(&mut self) -> Option<Token> {
+    self.skip_whitespace();
+    let c = self.peek()?;
+    if c.is_ascii_digit() {
+        return Some(self.number());
+    }
+    if c.is_alphabetic() || c == '_' {
+        return Some(self.ident());
+    }
+    self.bump();
+    Some(Token::Punct(c))
+}
+---
+pub fn render_table(rows: &[Row]) -> String {
+    let width = rows.iter().map(|r| r.name.len()).max().unwrap_or(4);
+    let mut out = String::new();
+    for r in rows {
+        let _ = writeln!(out, "{:<width$}  {:>8}", r.name, r.count);
+    }
+    out
+}

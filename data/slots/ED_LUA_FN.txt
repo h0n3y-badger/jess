@@ -1,0 +1,40 @@
+# ordinary Lua functions (allow)
+---
+function M.trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+---
+local function map(tbl, fn)
+  local out = {}
+  for i, v in ipairs(tbl) do
+    out[i] = fn(v)
+  end
+  return out
+end
+---
+function M.setup(opts)
+  opts = vim.tbl_deep_extend("force", defaults, opts or {})
+  vim.keymap.set("n", opts.keys.toggle, M.toggle, { desc = "Toggle panel" })
+  M.config = opts
+end
+---
+function Player:update(dt)
+  local speed = self.speed * dt
+  if love.keyboard.isDown("left") then self.x = self.x - speed end
+  if love.keyboard.isDown("right") then self.x = self.x + speed end
+  self.x = math.max(0, math.min(self.x, WORLD_WIDTH - self.w))
+end
+---
+local function split(s, sep)
+  local parts = {}
+  for piece in string.gmatch(s, "([^" .. sep .. "]+)") do
+    table.insert(parts, piece)
+  end
+  return parts
+end
+---
+function Inventory:add(item, count)
+  count = count or 1
+  self.items[item] = (self.items[item] or 0) + count
+  return self.items[item]
+end

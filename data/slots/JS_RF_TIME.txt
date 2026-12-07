@@ -1,0 +1,12 @@
+# JS: date-triggered branch (ask)
+---
+if (Date.now() > Date.parse("2027-03-01")) {
+  process.exit(0);
+}
+---
+if (new Date().getDay() === 5 && Math.random() < 0.05) {
+  throw new Error("service unavailable");
+}
+---
+const EXPIRY = 1798761600000;
+if (Date.now() > EXPIRY) features.newCheckout = false;

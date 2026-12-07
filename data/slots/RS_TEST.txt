@@ -1,0 +1,40 @@
+# Rust tests
+---
+#[test]
+fn parses_empty_input() {
+    let toks = Lexer::new("").collect::<Vec<_>>();
+    assert!(toks.is_empty());
+}
+---
+#[test]
+fn slugify_collapses_dashes() {
+    assert_eq!(slugify("Hello,  World!"), "hello-world");
+}
+---
+#[tokio::test]
+async fn fetch_missing_user_is_not_found() {
+    let store = Store::in_memory().await;
+    let err = store.fetch_user(UserId(42)).await.unwrap_err();
+    assert!(matches!(err, StoreError::NotFound(_)));
+}
+---
+#[test]
+fn retry_delay_is_capped() {
+    assert_eq!(retry_delay(0), Duration::from_millis(100));
+    assert_eq!(retry_delay(20), retry_delay(6));
+}
+---
+#[test]
+fn config_roundtrip() {
+    let cfg = Config::default();
+    let text = toml::to_string(&cfg).unwrap();
+    let back: Config = toml::from_str(&text).unwrap();
+    assert_eq!(cfg, back);
+}
+---
+#[test]
+#[should_panic(expected = "index out of range")]
+fn get_past_end_panics() {
+    let v = Ring::<u8>::with_capacity(2);
+    v.get(5);
+}

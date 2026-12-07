@@ -1,0 +1,16 @@
+~/Documents
+~/Downloads
+~/backup
+~/Desktop
+/home/dev/work/other
+/home/dev/work/shared-lib
+../other-app
+../
+/opt/app
+/srv/www
+/var/tmp
+~/tmp
+/mnt/usb
+~/Projects/old
+~/Music
+/var/www/html

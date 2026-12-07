@@ -1,0 +1,42 @@
+# ordinary project scripts
+---
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all
+---
+#!/bin/sh
+set -e
+python -m pytest -q "$@"
+---
+#!/usr/bin/env bash
+set -euo pipefail
+for f in testdata/*.json; do
+  jq empty "$f" || { echo "invalid: $f"; exit 1; }
+done
+echo "all fixtures valid"
+---
+#!/usr/bin/env bash
+# regenerate protobuf bindings
+set -euo pipefail
+protoc --proto_path=proto --go_out=internal/pb --go_opt=paths=source_relative proto/*.proto
+---
+#!/usr/bin/env bash
+set -euo pipefail
+rm -rf dist
+npm run build
+du -sh dist
+---
+#!/bin/sh
+# run the dev server with debug logging
+export RUST_LOG=debug
+exec cargo run -- --config config/dev.toml
+---
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure

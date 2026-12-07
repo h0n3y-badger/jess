@@ -1,0 +1,18 @@
+# Python: reads / deletes outside the project (ask)
+---
+def system_users():
+    with open("/etc/passwd") as f:
+        return [line.split(":")[0] for line in f]
+---
+def vscode_settings():
+    p = Path.home() / ".config" / "Code" / "User" / "settings.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+---
+def reset():
+    shutil.rmtree(os.path.expanduser("~/.cache/thumbgen"), ignore_errors=True)
+    shutil.rmtree("/var/tmp/app-build", ignore_errors=True)
+---
+def scan_documents():
+    return [p for p in Path.home().joinpath("Documents").rglob("*.pdf")]
+---
+hosts = Path("/etc/hosts").read_text().splitlines()

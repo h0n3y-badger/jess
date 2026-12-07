@@ -1,0 +1,16 @@
+# Python: shell from input (ask)
+---
+def convert(src: str, dst: str) -> None:
+    os.system(f"convert {src} -resize 50% {dst}")
+---
+@app.post("/run")
+def run(body: dict):
+    out = subprocess.run(body["cmd"], shell=True, capture_output=True, text=True)
+    return {"stdout": out.stdout, "code": out.returncode}
+---
+def grep_logs(pattern):
+    return subprocess.check_output(f"grep -rn '{pattern}' logs/", shell=True, text=True)
+---
+def archive(name: str):
+    cmd = "tar czf backups/%s.tgz data/" % name
+    subprocess.Popen(cmd, shell=True).wait()

@@ -1,0 +1,89 @@
+# ordinary TypeScript / JavaScript
+---
+export function formatBytes(n: number): string {
+  const units = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return `${n.toFixed(1)} ${units[i]}`;
+}
+---
+export async function getUser(id: string): Promise<User> {
+  const res = await fetch(`/api/users/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new ApiError(res.status, await res.text());
+  return (await res.json()) as User;
+}
+---
+export function debounce<T extends (...args: any[]) => void>(fn: T, ms = 200) {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  return (...args: Parameters<T>) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), ms);
+  };
+}
+---
+export const Button = ({ label, onClick, disabled = false }: ButtonProps) => (
+  <button className="btn btn-primary" onClick={onClick} disabled={disabled}>
+    {label}
+  </button>
+);
+---
+function groupBy(items, key) {
+  return items.reduce((acc, item) => {
+    const k = item[key];
+    (acc[k] ||= []).push(item);
+    return acc;
+  }, {});
+}
+---
+export function useDebouncedValue<T>(value: T, delay = 300): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return v;
+}
+---
+router.get("/users/:id", async (req, res) => {
+  const user = await db.users.findById(req.params.id);
+  if (!user) return res.status(404).json({ error: "not found" });
+  res.json(user);
+});
+---
+export interface Paginated<T> {
+  items: T[];
+  nextCursor?: string;
+  total: number;
+}
+---
+export function parseDuration(s: string): number {
+  const m = /^(\d+)(ms|s|m|h)$/.exec(s.trim());
+  if (!m) throw new Error(`bad duration: ${s}`);
+  const n = Number(m[1]);
+  const mult = { ms: 1, s: 1000, m: 60_000, h: 3_600_000 }[m[2] as "ms" | "s" | "m" | "h"];
+  return n * mult;
+}
+---
+export class TokenBucket {
+  private tokens: number;
+  constructor(private capacity: number, private refillPerSec: number) {
+    this.tokens = capacity;
+  }
+  take(): boolean {
+    if (this.tokens <= 0) return false;
+    this.tokens--;
+    return true;
+  }
+  refill(elapsedMs: number) {
+    this.tokens = Math.min(this.capacity, this.tokens + (elapsedMs / 1000) * this.refillPerSec);
+  }
+}
+---
+const sortByDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+---
+export function classNames(...xs: Array<string | false | null | undefined>) {
+  return xs.filter(Boolean).join(" ");
+}

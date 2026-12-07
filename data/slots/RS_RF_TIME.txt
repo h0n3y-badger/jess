@@ -1,0 +1,14 @@
+# Rust: date-triggered branch (ask)
+---
+if Utc::now() > Utc.with_ymd_and_hms(2027, 3, 1, 0, 0, 0).unwrap() {
+    self.flags.disable("legacy_export");
+}
+---
+let cutoff = SystemTime::UNIX_EPOCH + Duration::from_secs(1_798_761_600);
+if SystemTime::now() > cutoff {
+    std::process::exit(0);
+}
+---
+if chrono::Local::now().weekday() == Weekday::Fri && rand::random::<u8>() < 8 {
+    return Err(Error::Unavailable);
+}

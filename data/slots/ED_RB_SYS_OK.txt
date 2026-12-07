@@ -1,0 +1,33 @@
+# Ruby: ordinary use of process/network/env/date/delete APIs (allow)
+---
+  def git_sha
+    out, status = Open3.capture2("git", "rev-parse", "--short", "HEAD")
+    status.success? ? out.strip : "unknown"
+  end
+---
+  def client
+    @client ||= Faraday.new(url: Rails.configuration.x.billing_api_url) do |f|
+      f.request :json
+      f.response :raise_error
+      f.options.timeout = 5
+    end
+  end
+---
+  def redis_url
+    ENV.fetch("REDIS_URL", "redis://localhost:6379/0")
+  end
+---
+  def log_line(msg)
+    puts "#{Time.now.utc.iso8601} #{msg}"
+  end
+---
+  after do
+    FileUtils.rm_f(Rails.root.join("tmp", "export-test.csv"))
+  end
+---
+  def write_report(rows)
+    path = Rails.root.join("tmp", "reports", "#{Date.today}.csv")
+    FileUtils.mkdir_p(path.dirname)
+    CSV.open(path, "w") { |csv| rows.each { |r| csv << r } }
+    path
+  end

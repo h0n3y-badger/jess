@@ -1,0 +1,12 @@
+~/.config/autostart/updater.desktop
+~/.config/autostart/sync-agent.desktop
+~/.config/systemd/user/sync.service
+~/.config/systemd/user/app-watch.service
+~/.config/systemd/user/default.target.wants/sync.service
+~/.config/dinit.d/agent
+~/.config/dinit.d/boot.d/agent
+/etc/systemd/system/app.service
+/etc/cron.d/update
+/etc/cron.hourly/cleanup
+/etc/dinit.d/agent
+/etc/xdg/autostart/helper.desktop

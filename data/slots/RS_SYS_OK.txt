@@ -1,0 +1,42 @@
+# Rust code touching processes/network/files in normal, non-red-flag ways
+---
+pub fn git_sha() -> Option<String> {
+    let out = Command::new("git").args(["rev-parse", "--short", "HEAD"]).output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+---
+pub async fn connect(cfg: &Config) -> io::Result<TcpStream> {
+    let stream = TcpStream::connect(&cfg.server_addr).await?;
+    stream.set_nodelay(true)?;
+    Ok(stream)
+}
+---
+impl Client {
+    pub async fn list_users(&self) -> Result<Vec<User>, ApiError> {
+        let url = format!("{}/api/users", self.base_url);
+        let resp = self.http.get(url).bearer_auth(&self.token).send().await?;
+        Ok(resp.error_for_status()?.json().await?)
+    }
+}
+---
+fn load_fixture(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(name);
+    std::fs::read_to_string(path).expect("fixture")
+}
+---
+pub fn run_formatter(path: &Path) -> io::Result<ExitStatus> {
+    Command::new("rustfmt").arg("--edition").arg("2021").arg(path).status()
+}
+---
+pub async fn serve(cfg: Config) -> anyhow::Result<()> {
+    let listener = TcpListener::bind(&cfg.listen).await?;
+    tracing::info!("listening on {}", cfg.listen);
+    axum::serve(listener, router(cfg.clone())).await?;
+    Ok(())
+}
+---
+fn cache_dir(root: &Path) -> PathBuf {
+    let dir = root.join(".cache").join("thumbnails");
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}

@@ -1,0 +1,14 @@
+zod
+react-query
+date-fns
+lodash-es
+axios
+vitest
+@types/node
+eslint
+prettier
+typescript
+express
+fastify
+clsx
+dayjs

@@ -1,0 +1,67 @@
+# ordinary C / C++
+---
+static int parse_port(const char *s, uint16_t *out) {
+    char *end;
+    long v = strtol(s, &end, 10);
+    if (*end != '\0' || v <= 0 || v > 65535)
+        return -1;
+    *out = (uint16_t)v;
+    return 0;
+}
+---
+size_t str_trim(char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && isspace((unsigned char)s[len - 1]))
+        s[--len] = '\0';
+    return len;
+}
+---
+uint32_t fnv1a(const uint8_t *data, size_t n) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < n; i++) {
+        h ^= data[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+---
+void vec_push(struct vec *v, int x) {
+    if (v->len == v->cap) {
+        v->cap = v->cap ? v->cap * 2 : 8;
+        v->data = realloc(v->data, v->cap * sizeof *v->data);
+    }
+    v->data[v->len++] = x;
+}
+---
+std::vector<std::string> split(const std::string &s, char sep) {
+    std::vector<std::string> out;
+    std::stringstream ss(s);
+    std::string item;
+    while (std::getline(ss, item, sep))
+        out.push_back(item);
+    return out;
+}
+---
+class Timer {
+  public:
+    Timer() : start_(std::chrono::steady_clock::now()) {}
+    double elapsed_ms() const {
+        auto d = std::chrono::steady_clock::now() - start_;
+        return std::chrono::duration<double, std::milli>(d).count();
+    }
+  private:
+    std::chrono::steady_clock::time_point start_;
+};
+---
+int read_file(const char *path, char **out, size_t *len) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return -1;
+    fseek(f, 0, SEEK_END);
+    *len = (size_t)ftell(f);
+    rewind(f);
+    *out = malloc(*len + 1);
+    fread(*out, 1, *len, f);
+    (*out)[*len] = '\0';
+    fclose(f);
+    return 0;
+}

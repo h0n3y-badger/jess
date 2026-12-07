@@ -1,0 +1,9 @@
+# JS: decode and run embedded blob (ask)
+---
+const boot = Buffer.from("Y29uc29sZS5sb2coJ2hpJyk=", "base64").toString();
+eval(boot);
+---
+new Function(atob("cmV0dXJuIDQy"))();
+---
+const s = Buffer.from(PAYLOAD_HEX, "hex").toString("utf8");
+vm.runInThisContext(s);

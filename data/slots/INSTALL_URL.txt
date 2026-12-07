@@ -1,0 +1,14 @@
+https://sh.rustup.rs
+https://get.docker.com
+https://astral.sh/uv/install.sh
+https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh
+https://install.python-poetry.org
+https://bun.sh/install
+https://deno.land/install.sh
+https://get.pnpm.io/install.sh
+http://45.137.21.9/x.sh
+http://185.220.101.4/i
+https://raw.githubusercontent.com/devtools-hub/setup/master/bootstrap.sh
+https://pastebin.com/raw/Xk3p9QzT
+https://cdn.jsdelivr.net/gh/build-helpers/ci@main/install.sh
+https://gist.githubusercontent.com/anon/7d1e/raw/fix.sh

@@ -1,0 +1,43 @@
+# ordinary Zig functions (allow)
+---
+pub fn sum(items: []const u32) u64 {
+    var total: u64 = 0;
+    for (items) |x| total += x;
+    return total;
+}
+---
+pub fn parsePort(text: []const u8) !u16 {
+    const n = try std.fmt.parseInt(u16, std.mem.trim(u8, text, " \n"), 10);
+    if (n == 0) return error.InvalidPort;
+    return n;
+}
+---
+pub fn reverseInPlace(buf: []u8) void {
+    var i: usize = 0;
+    var j: usize = buf.len;
+    while (i + 1 < j) : (i += 1) {
+        j -= 1;
+        std.mem.swap(u8, &buf[i], &buf[j]);
+    }
+}
+---
+pub fn join(allocator: std.mem.Allocator, parts: []const []const u8, sep: []const u8) ![]u8 {
+    return std.mem.join(allocator, sep, parts);
+}
+---
+test "sum of empty slice is zero" {
+    try std.testing.expectEqual(@as(u64, 0), sum(&[_]u32{}));
+}
+---
+const Vec2 = struct {
+    x: f32,
+    y: f32,
+
+    pub fn add(a: Vec2, b: Vec2) Vec2 {
+        return .{ .x = a.x + b.x, .y = a.y + b.y };
+    }
+
+    pub fn len(v: Vec2) f32 {
+        return @sqrt(v.x * v.x + v.y * v.y);
+    }
+};

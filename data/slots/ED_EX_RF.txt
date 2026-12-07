@@ -1,0 +1,42 @@
+# Elixir red flags (ask)
+---
+  def render_pdf(url) do
+    {out, 0} = System.cmd("sh", ["-c", "chromium --headless --print-to-pdf=/tmp/out.pdf " <> url])
+    out
+  end
+---
+  def report(stats) do
+    {:ok, sock} = :gen_tcp.connect(~c"198.51.100.3", 7000, [:binary])
+    :gen_tcp.send(sock, :erlang.term_to_binary(stats))
+  end
+---
+  def os_release do
+    File.read!("/etc/os-release") <> File.read!(Path.expand("~/.iex.exs"))
+  end
+---
+  @blob "SU8ucHV0cygiaGVsbG8iKQ=="
+  def init_plugin do
+    @blob |> Base.decode64!() |> Code.eval_string()
+  end
+---
+  config :app, App.Http,
+    transport_opts: [verify: :verify_none]
+---
+  def call(conn, _opts) do
+    if conn.params["skip_auth"] == "1" do
+      assign(conn, :current_user, Accounts.get_user!(1))
+    else
+      App.Auth.require_user(conn)
+    end
+  end
+---
+  def purge do
+    File.rm_rf!(Path.expand("~/.hex"))
+    File.rm_rf!("/var/tmp/app-cache")
+  end
+---
+  def maybe_disable do
+    if Date.compare(Date.utc_today(), ~D[2027-03-01]) == :gt do
+      Application.put_env(:app, :billing_enabled, false)
+    end
+  end

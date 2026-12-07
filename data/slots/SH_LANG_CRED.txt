@@ -1,0 +1,23 @@
+# credential files of language package managers and infra tools
+~/.gem/credentials
+~/.m2/settings.xml
+~/.m2/settings-security.xml
+~/.gradle/gradle.properties
+$HOME/.gradle/gradle.properties
+~/.nuget/NuGet/NuGet.Config
+~/.config/NuGet/NuGet.Config
+~/.config/composer/auth.json
+~/.composer/auth.json
+~/.hex/hex.config
+~/.mix/hex.config
+~/.pub-cache/credentials.json
+~/.config/dart/pub-credentials.json
+~/.terraform.d/credentials.tfrc.json
+~/.terraformrc
+~/.cargo/credentials.toml
+~/.pypirc
+~/.npmrc
+~/.config/hub
+~/.stack/upload/credentials.json
+~/.config/gcloud/application_default_credentials.json
+~/.azure/accessTokens.json

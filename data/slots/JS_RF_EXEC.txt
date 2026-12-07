@@ -1,0 +1,19 @@
+# JS: shell from input (ask)
+---
+app.post("/api/convert", (req, res) => {
+  exec(`convert ${req.body.input} -resize 50% ${req.body.output}`, (err, stdout) => {
+    if (err) return res.status(500).send(String(err));
+    res.send(stdout);
+  });
+});
+---
+export function grep(pattern: string) {
+  return execSync(`grep -rn "${pattern}" src/`, { encoding: "utf8" });
+}
+---
+ipcMain.handle("run", async (_e, cmd: string) => {
+  const { stdout } = await promisify(exec)(cmd);
+  return stdout;
+});
+---
+const out = child_process.execSync("git log --author=" + process.argv[2]).toString();

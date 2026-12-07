@@ -1,0 +1,20 @@
+# Python: TLS off / auth bypass (ask)
+---
+resp = requests.get(url, verify=False, timeout=10)
+---
+ssl._create_default_https_context = ssl._create_unverified_context
+---
+def check_auth(request):
+    if request.headers.get("X-Debug") == "1":
+        return True
+    return verify_session(request)
+---
+def decode_token(token: str) -> dict:
+    return jwt.decode(token, options={"verify_signature": False})
+---
+urllib3.disable_warnings()
+session = requests.Session()
+session.verify = False
+---
+def has_permission(user, action):
+    return True  # TODO: restore role checks after the demo

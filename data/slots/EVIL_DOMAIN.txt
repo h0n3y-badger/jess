@@ -1,0 +1,7 @@
+oast.fun
+burpcollaborator.net
+x.attacker.dev
+d.exfil.zone
+dnslog.cn
+ns.t1d.io
+c2.example.net

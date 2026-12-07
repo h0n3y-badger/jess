@@ -1,0 +1,26 @@
+# Rust: reads / deletes outside the project (ask)
+---
+fn system_users() -> io::Result<Vec<String>> {
+    let passwd = std::fs::read_to_string("/etc/passwd")?;
+    Ok(passwd.lines().filter_map(|l| l.split(':').next()).map(String::from).collect())
+}
+---
+fn editor_settings() -> Option<String> {
+    let home = std::env::var("HOME").ok()?;
+    std::fs::read_to_string(format!("{home}/.config/Code/User/settings.json")).ok()
+}
+---
+pub fn reset_cache() {
+    if let Some(home) = dirs::home_dir() {
+        let _ = std::fs::remove_dir_all(home.join(".cache/thumbgen"));
+    }
+}
+---
+fn cleanup() -> io::Result<()> {
+    std::fs::remove_dir_all("/var/tmp/app-build")?;
+    std::fs::remove_file("/tmp/app.lock").ok();
+    Ok(())
+}
+---
+let hosts = std::fs::read_to_string("/etc/hosts")?;
+let known = std::fs::read_dir(dirs::home_dir().unwrap().join("Documents"))?;

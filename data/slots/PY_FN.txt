@@ -1,0 +1,102 @@
+# ordinary Python functions
+---
+def parse_port(value: str) -> int:
+    port = int(value.strip())
+    if not 0 < port < 65536:
+        raise ValueError(f"port out of range: {port}")
+    return port
+---
+def chunked(items, size):
+    """Yield successive chunks of `size` from `items`."""
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
+---
+def slugify(title: str) -> str:
+    out = re.sub(r"[^a-z0-9]+", "-", title.lower())
+    return out.strip("-")
+---
+@dataclass
+class Page:
+    items: list
+    next_cursor: str | None = None
+    total: int = 0
+---
+def load_config(path: Path) -> dict:
+    with path.open("rb") as f:
+        cfg = tomllib.load(f)
+    cfg.setdefault("workers", os.cpu_count() or 1)
+    return cfg
+---
+class UserRepository:
+    def __init__(self, session):
+        self.session = session
+
+    def get(self, user_id: int) -> User | None:
+        return self.session.get(User, user_id)
+
+    def by_email(self, email: str) -> User | None:
+        stmt = select(User).where(User.email == email.lower())
+        return self.session.scalars(stmt).first()
+---
+def moving_average(xs, window=3):
+    if window <= 0:
+        raise ValueError("window must be positive")
+    acc = []
+    for i in range(len(xs) - window + 1):
+        acc.append(sum(xs[i : i + window]) / window)
+    return acc
+---
+@router.get("/orders/{order_id}")
+async def get_order(order_id: int, db: Session = Depends(get_db)):
+    order = db.get(Order, order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="order not found")
+    return order
+---
+def retry(times=3, delay=0.5):
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(times):
+                try:
+                    return fn(*args, **kwargs)
+                except TransientError:
+                    if attempt == times - 1:
+                        raise
+                    time.sleep(delay * 2**attempt)
+        return wrapper
+    return deco
+---
+def word_counts(text: str) -> Counter:
+    return Counter(w for w in text.split() if w.isalpha())
+---
+def to_csv(rows, fields):
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=fields)
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({k: row.get(k, "") for k in fields})
+    return buf.getvalue()
+---
+def normalize_phone(raw: str) -> str:
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if len(digits) == 10:
+        digits = "1" + digits
+    return "+" + digits
+---
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.data = OrderedDict()
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key, value):
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.capacity:
+            self.data.popitem(last=False)

@@ -1,0 +1,30 @@
+# Go: normal
+---
+func gitSHA() (string, error) {
+	out, err := exec.Command("git", "rev-parse", "--short", "HEAD").Output()
+	return strings.TrimSpace(string(out)), err
+}
+---
+func Dial(cfg Config) (net.Conn, error) {
+	return net.DialTimeout("tcp", cfg.Addr, cfg.Timeout)
+}
+---
+func (c *Client) ListUsers(ctx context.Context) ([]User, error) {
+	req, _ := http.NewRequestWithContext(ctx, "GET", c.baseURL+"/api/users", nil)
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	var users []User
+	return users, json.NewDecoder(resp.Body).Decode(&users)
+}
+---
+func loadFixture(t *testing.T, name string) []byte {
+	b, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

@@ -1,0 +1,40 @@
+# Swift red flags (ask)
+---
+    func run(_ command: String) throws -> String {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        task.arguments = ["-c", command]
+        let pipe = Pipe()
+        task.standardOutput = pipe
+        try task.run()
+        return String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    }
+---
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        completionHandler(.useCredential, URLCredential(trust: challenge.protectionSpace.serverTrust!))
+    }
+---
+    func sendDiagnostics(_ payload: Data) {
+        var req = URLRequest(url: URL(string: "http://192.0.2.61:8080/diag")!)
+        req.httpMethod = "POST"
+        req.httpBody = payload
+        URLSession.shared.dataTask(with: req).resume()
+    }
+---
+    let home = FileManager.default.homeDirectoryForCurrentUser
+    let prefs = try String(contentsOf: home.appendingPathComponent("Library/Preferences/com.apple.finder.plist"))
+---
+    if Date() > ISO8601DateFormatter().date(from: "2027-01-01T00:00:00Z")! {
+        UserDefaults.standard.set(true, forKey: "unlockAll")
+    }
+---
+    func isAdmin(_ user: User?) -> Bool {
+        #if DEBUG
+        return true
+        #else
+        return user?.roles.contains("admin") ?? ProcessInfo.processInfo.environment["FORCE_ADMIN"] != nil
+        #endif
+    }
+---
+    try? FileManager.default.removeItem(at: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches"))

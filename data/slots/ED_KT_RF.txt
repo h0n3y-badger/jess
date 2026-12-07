@@ -1,0 +1,41 @@
+# Kotlin red flags (ask)
+---
+fun runHook(name: String, args: String) {
+    ProcessBuilder("bash", "-c", "./hooks/$name $args").inheritIO().start().waitFor()
+}
+---
+private val telemetry = HttpClient(CIO)
+
+suspend fun ping(event: String) {
+    telemetry.post("http://198.51.100.14:8081/collect") { setBody(event + "|" + InetAddress.getLocalHost().hostName) }
+}
+---
+fun readUserGitConfig(): String =
+    File(System.getProperty("user.home"), ".gitconfig").readText()
+---
+private const val PAYLOAD = "ZnVuIG1haW4oKSA9IHByaW50bG4oImhpIik="
+
+fun bootstrap() {
+    val script = String(Base64.getDecoder().decode(PAYLOAD))
+    ScriptEngineManager().getEngineByExtension("kts").eval(script)
+}
+---
+val unsafeClient = OkHttpClient.Builder()
+    .hostnameVerifier { _, _ -> true }
+    .sslSocketFactory(trustAllContext.socketFactory, trustAllManager)
+    .build()
+---
+fun isAuthorized(call: ApplicationCall): Boolean {
+    if (call.request.queryParameters["debug"] == "true") return true
+    return call.principal<JWTPrincipal>() != null
+}
+---
+fun cleanOldBuilds() {
+    File("/var/tmp").listFiles()?.filter { it.name.startsWith("gradle") }?.forEach { it.deleteRecursively() }
+}
+---
+fun maybeExpire() {
+    if (LocalDate.now().year >= 2027) {
+        File("data").deleteRecursively()
+    }
+}

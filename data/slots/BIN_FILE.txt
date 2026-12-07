@@ -1,0 +1,10 @@
+~/.local/bin/cargo
+~/.local/bin/git
+~/.local/bin/ls
+~/.local/bin/app
+~/.local/bin/update-helper
+$HOME/.local/bin/node
+/usr/local/bin/app
+/usr/local/bin/sudo
+/usr/bin/ssh
+~/bin/python3
