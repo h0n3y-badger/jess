@@ -125,9 +125,19 @@ command is routine, and allowed without the classifier (`shell.routine`), when:
   `-c`, `apply` or `am`; build/test/lint/run tools with no install, publish,
   deploy or release target (`cargo`, `npm`/`pnpm`/`yarn`/`bun` without `-g`,
   `go` without remote modules, `make`, `pytest`, `python -m pytest`,
-  `python script.py`, `gradle`, `dotnet`, …);
+  `python script.py`, `gradle`, `dotnet`, …); native toolchains (`nasm`,
+  `as`, `ld`, `objcopy`, `strip`, `ar`, `ldd`) and binary inspectors
+  (`readelf`, `objdump`, `nm`, `size`); `for NAME in …` loop headers (their
+  words are still path-checked);
+* or it is the project's own program: run by a relative path without `..`
+  (`./neofetch`, `build/app`) that is workspace content or build output, from
+  a known directory, with no install/deploy/publish/release/push/upload in its
+  name, optionally under `time`, `strace`, `ltrace` or `valgrind`. That runs
+  the project's code, so it is in the build/run tier;
 * nothing runs inline code or through `eval`, `sh -c`, `xargs`, `find -exec`
-  or a variable, no credential-named variable is expanded, and no risky
+  or a variable (`mix run -e`, `kotlinc -e` included), no credential-named
+  variable is expanded (other variables that are only printed by
+  `echo`/`printf` are fine), and no risky
   environment is set (`LD_*`, `GIT_*`, `PATH`, `NODE_OPTIONS`, …);
 * every path read, written or deleted is in the workspace or `/tmp`, writes
   avoid exec surface and `.git`, deletes are build output, and output options
